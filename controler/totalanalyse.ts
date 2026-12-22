@@ -1,9 +1,17 @@
-
+import type { Request, Response } from "express"
 const mongoose = require("mongoose");
 const Resume = require("../models/resume");
 const { redisClient } = require("../config/redis");
 
-const analyseresume = async (req, res) => {
+interface Authrequest extends Request{
+    user:{
+        userId:string;
+        role:string;
+    }
+}
+
+const analyseresume = async (req:Authrequest
+    , res:Response) => {
     try {
         const currentUser = new mongoose.Types.ObjectId(
             req.user.userId
@@ -66,12 +74,12 @@ const analyseresume = async (req, res) => {
             result: result
         });
 
-    } catch (error) {
+    } catch (error:unknown) {
         console.error("DASHBOARD ERROR:", error);
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message:error instanceof Error?error.message:"something went wrong"
         });
     }
 };

@@ -1,7 +1,19 @@
-
+import type { Request, Response } from "express"
 const User = require("../models/user")
- const getProfile = async (req, res) => {
+
+
+ interface AuthRequest extends Request {
+    user: {
+        userId: string;
+        role: string;
+    };
+}
+ const getProfile = async (
+    req:AuthRequest,
+    res:Response
+) => {
     try {
+
         const user = await User.findById(req.user.userId)
             .select("-password");
 

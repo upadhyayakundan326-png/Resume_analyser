@@ -1,6 +1,13 @@
 const ai = require("../config/gemini");
 
-const analyzeResume = async (resumeText, job) => {
+interface jobtype{
+  title:string;
+  requiredSkills:string;
+  description:string;
+
+}
+
+const analyzeResume = async (resumeText:string, job:jobtype) => {
   try {
     const prompt = `
 Analyze this resume against the job requirements.
@@ -32,7 +39,7 @@ Job Title:
 ${job.title}
 
 Required Skills:
-${job.requiredSkills.join(", ")}
+${job.requiredSkills}
 
 Job Description:
 ${job.description}

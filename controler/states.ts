@@ -1,6 +1,18 @@
+import type { Request, Response } from "express"
 const Resume = require("../models/resume");
+interface states{
+    resumeId:string
+}
+interface Authrequest extends  Request<states>{
+    user:{
+        userId:string;
+        role:string;
+    }
+}
 
-const getResumeStatus = async (req, res) => {
+const getResumeStatus = async (
+    req:Authrequest,
+     res:Response) => {
     try {
         const { resumeId } = req.params;
 
@@ -28,7 +40,7 @@ const getResumeStatus = async (req, res) => {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: error instanceof Error?error.message:"something went wrong"
         });
     }
 };

@@ -1,9 +1,18 @@
-
+import type { Request, Response } from "express"
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const { redisClient } = require("../config/redis");
 
-const resetPassword = async (req, res) => {
+interface resetpass{
+    email:string;
+    otp:string;
+    newPassword:string
+}
+
+const resetPassword = async (
+    req:Request<{},{},resetpass>,
+  res:Response
+) => {
     try {
         const { email, otp, newPassword } = req.body;
 
@@ -76,7 +85,7 @@ const resetPassword = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message:  error instanceof Error?error.message:"something went wrong"
         });
     }
 };

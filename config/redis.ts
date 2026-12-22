@@ -5,7 +5,7 @@ const redisClient = createClient({
     
 });
 
-redisClient.on("error", (err) => {
+redisClient.on("error", (err:Error) => {
     console.log("Redis Error:", err);
 });
 
@@ -14,7 +14,7 @@ const connectRedis = async () => {
         await redisClient.connect();
         console.log("Redis Connected");
     } catch (error) {
-        console.log("Redis Connection Failed:", error.message);
+        console.log("Redis Connection Failed:", error instanceof Error);
     }
 };
 

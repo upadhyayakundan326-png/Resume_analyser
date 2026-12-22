@@ -1,6 +1,25 @@
+
+import type { Request, Response } from "express"
 const Resume = require("../models/resume");
 
-const deleteResume = async (req, res) => {
+
+// URL params type
+interface ResumeId {
+    resumeId: string;
+}
+
+// Authenticated user type
+interface AuthRequest extends Request<ResumeId> {
+    user: {
+        userId: string;
+        role: string;
+    };
+}
+
+const deleteResume = async (
+    req:AuthRequest,
+     res:Response
+    ) => {
     try {
         const { resumeId } = req.params;
 
