@@ -1,3 +1,5 @@
+
+import type { Request, Response } from "express"
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -5,8 +7,15 @@ const jwt = require("jsonwebtoken");
 const sendMail = require("../utilits/sendmail");
 const {redisClient}= require("../config/redis");
 
+interface Email{
+    email:string;
+}
 
-const forgot_pass = async(req,res)=>{
+
+const forgot_pass = async(
+    req:Request<{},{},Email>,
+    res:Response
+)=>{
     try{
     const {email}=req.body
     const forgot_key = `forgot:${email}`
@@ -58,12 +67,13 @@ const forgot_pass = async(req,res)=>{
                 });
 
 }
- catch (error) {
+ catch (error:unknown) {
         console.error("Reset password error:", error);
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: error instanceof Error? error.message
+    : "Something went wrong"
         });
     }
 }

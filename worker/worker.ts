@@ -1,15 +1,33 @@
 
-const { Worker } = require("bullmq");
+const { Worker } = require("bullmq") as typeof import("bullmq");
+
+type BullJob<T> = import("bullmq").Job<T>;
 
 const redisConnection = require("../config/bullmqRedis");
 const Resume = require("../models/resume");
-const Job = require("../models/job");
+const JobModel = require("../models/job");
 const airesult = require("../service/ai_service");
 
-const worker = new Worker(
+// Job data interface
+interface ResumeJobData {
+    resumeId: string;
+    userId: string;
+    jobId: string;
+    extractedText: string;
+}
+
+// Worker return type
+interface WorkerResult {
+    success: boolean;
+    resumeId: string;
+    status: string;
+}
+
+const worker = new Worker<ResumeJobData, WorkerResult>(
     "resume-analysis",
 
-    async (job) => {
+    async (job: BullJob<ResumeJobData>): Promise<WorkerResult> => {
+
         // Controller ke queue.add() se aaya data
         const {
             resumeId,
@@ -18,13 +36,13 @@ const worker = new Worker(
             extractedText
         } = job.data;
 
-        let resume;
-        
+        let resume: any = null;
+
         try {
             console.log("Resume analysis started:", job.id);
 
             // 1. MongoDB mein resume find karo
-             resume = await Resume.findOne({
+            resume = await Resume.findOne({
                 _id: resumeId,
                 user: userId
             });
@@ -46,7 +64,7 @@ const worker = new Worker(
             }
 
             // 4. Job details MongoDB se lao
-            const jobDetails = await Job.findById(jobId);
+            const jobDetails = await JobModel.findById(jobId);
 
             if (!jobDetails) {
                 throw new Error("Job not found");
@@ -77,13 +95,13 @@ const worker = new Worker(
             resume.score = analysis.score;
             resume.skills = analysis.skills;
             resume.analysis = analysis.analysis;
-       resume.improvement = analysis.improvements;
+            resume.improvement = analysis.improvements;
 
-       // 8. Analysis complete
-       resume.status = "completed";
-       await resume.save();
+            // 8. Analysis complete
+            resume.status = "completed";
+            await resume.save();
 
-     console.log("Resume analysis completed:", resumeId);
+            console.log("Resume analysis completed:", resumeId);
 
             return {
                 success: true,
@@ -91,15 +109,21 @@ const worker = new Worker(
                 status: "completed"
             };
 
-        } catch (error) {
-            console.error("Worker error:", error.message);
+        } catch (error: unknown) {
+
+            console.error(
+                "Worker error:",
+                error instanceof Error
+                    ? error.message
+                    : "Something went wrong"
+            );
 
             if (resume) {
                 resume.status = "failed";
                 await resume.save();
             }
 
-            // BullMQ ko job failure batana
+            // BullMQ ko failure batana
             throw error;
         }
     },
@@ -110,19 +134,31 @@ const worker = new Worker(
     }
 );
 
-// Job successful hua
-worker.on("completed", (job, result) => {
-    console.log("Job completed:", job.id, result);
-});
+// Job completed
+worker.on(
+    "completed",
+    (
+        job: BullJob<ResumeJobData>,
+        result: WorkerResult
+    ) => {
+        console.log("Job completed:", job.id, result);
+    }
+);
 
-// Job fail hua
-worker.on("failed", (job, error) => {
-    console.error(
-        "Job failed:",
-        job?.id,
-        error.message
-    );
-});
+// Job failed
+worker.on(
+    "failed",
+    (
+        job: BullJob<ResumeJobData> | undefined,
+        error: Error
+    ) => {
+        console.error(
+            "Job failed:",
+            job?.id,
+            error.message
+        );
+    }
+);
 
 console.log("Resume Analysis Worker is running");
 

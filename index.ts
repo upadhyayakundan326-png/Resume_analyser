@@ -1,3 +1,4 @@
+import type { Request, Response } from "express"
 const dns = require("dns");
 
 if (process.env.NODE_ENV !== "production") {
@@ -57,7 +58,7 @@ app.use(express.json());
 require("./worker/worker")
 
 // Test route
-app.get("/", (req, res) => {
+app.get("/", (req:Request, res:Response) => {
     res.send("Resume Analyzer Server is running");
 });
 app.use("/api/resume", resumeRoutes)
@@ -85,6 +86,6 @@ const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
 });
 
-server.on("error", (err) => {
-    console.log("SERVER ERROR:", err);
+server.on("error", (error:unknown) => {
+    console.log("SERVER ERROR:", error instanceof Error?error.message:"something went wrong");
 });

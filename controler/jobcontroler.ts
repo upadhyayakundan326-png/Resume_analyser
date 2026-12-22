@@ -1,8 +1,24 @@
+import type { Request, Response } from "express"
 const mongoose = require("mongoose");
 const Job = require("../models/job");
+interface company{
+    title:string;
+    company:string;
+    description:string;
+    requiredSkills:string
+}
+interface Authuser extends Request<{},{},company>{
+    user:{
+        userId:string;
+        role:string
+    }
+}
 
 // Create a new job
-const createJob = async (req, res) => {
+const createJob = async (
+    req:Authuser,
+    
+    res:Response) => {
     try {
         const { title, company, description, requiredSkills } = req.body;
 
@@ -30,16 +46,20 @@ const createJob = async (req, res) => {
             job
         });
 
-    } catch (error) {
+    } catch (error:unknown) {
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: error instanceof Error ?error.message:"something went wrong"
         });
     }
 };
 
 // Fetch saved jobs
-const getJobs = async (req, res) => {
+const getJobs = async (
+    req:Authuser,
+    
+    
+    res:Response) => {
     try {
         const jobs = await Job.find({
     user: req.user.userId
@@ -50,15 +70,23 @@ const getJobs = async (req, res) => {
             jobs
         });
 
-    } catch (error) {
+    } catch (error:unknown) {
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: error instanceof Error?error.message:"something went wrong"
         });
     }
 };
-
-const deleteSavedJob = async (req, res) => {
+interface jobidd extends Request<{ jobId: string }> {
+    user: {
+        userId: string;
+        role: string;
+    };
+}
+const deleteSavedJob = async (
+    req:jobidd,
+    
+    res:Response) => {
     try {
         const { jobId } = req.params;
 
@@ -86,12 +114,12 @@ const deleteSavedJob = async (req, res) => {
             message: "Job deleted successfully"
         });
 
-    } catch (error) {
+    } catch (error:unknown) {
         console.error("Delete Saved Job Error:", error);
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message: error instanceof Error? error.message:"something went wrong"
         });
     }
 };

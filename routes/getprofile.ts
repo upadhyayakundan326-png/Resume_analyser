@@ -9,3 +9,4 @@ router.get("/profile", authMiddleware, getProfile);
 
 module.exports=router
 
+

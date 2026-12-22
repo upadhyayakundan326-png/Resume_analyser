@@ -1,6 +1,23 @@
+
+import type { Request, Response } from "express"
 const resume = require("../models/resume")
 
-const getAllResume = async(req,res)=>{
+
+
+interface ResumeQuery {
+    page?: string;
+    limit?: string;
+}
+interface AuthRequest extends Request<{}, {}, {}, ResumeQuery> {
+    user: {
+        userId: string;
+        role: string;
+    };
+}
+
+const getAllResume = async(
+  req:AuthRequest,
+  res:Response)=>{
   try{
     const userId = req.user.userId
 
@@ -39,11 +56,11 @@ const getresumes = await resume.find({
                 
         })
     }
-    catch(error){ 
+    catch(error:unknown){ 
         res.status(400).json({
 
         
-        message:error.message
+        message: error instanceof Error? error.message:"something went wrong"
     })
     }
 }

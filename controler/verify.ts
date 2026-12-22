@@ -1,8 +1,15 @@
-
+import type { Request, Response } from "express"
 const { redisClient } = require("../config/redis");
 const User = require("../models/user");
 
-const verify = async (req, res) => {
+interface verifybody{
+    email:string;
+    otp:string
+}
+ 
+const verify = async (
+    req:Request<{},{},verifybody>, 
+    res:Response) => {
     const { email, otp } = req.body;
     const otpKey = `otp:${email}`;
 
@@ -67,12 +74,12 @@ const verify = async (req, res) => {
             userId: newUser._id
         });
 
-    } catch (error) {
+    } catch (error:unknown) {
         console.error("Verify error:", error);
 
         return res.status(500).json({
             success: false,
-            message: error.message
+            message:  error instanceof Error ?error.message:"something went wrong"
         });
     }
 };

@@ -1,8 +1,15 @@
 //is the user is login or not 
-
+import type { Request, Response,NextFunction  } from "express"
 const jwt = require("jsonwebtoken");
 
-const authMiddleware = (req, res, next) => {
+interface AuthRequest extends Request{
+    user:{
+        userId:string;
+        role:string
+    }
+}
+
+const authMiddleware = (req:AuthRequest, res:Response, next:NextFunction ) => {
     try {
 
         // Cookie se token nikalo
